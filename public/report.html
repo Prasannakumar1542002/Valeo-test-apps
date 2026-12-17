@@ -17,7 +17,7 @@
     </div>
     <div class="r">
       <span id="who" class="badge"></span>
-      <a id="adminLink" href="/register" class="btn btn-sm" style="display:none;">⚙️ Register User</a>
+      <a id="adminLink" href="/register" class="btn btn-sm" style="display:none;">👥 User Directory</a>
       <button class="ghost btn-sm" id="out" title="Sign out of account">Logout</button>
     </div>
   </header>
@@ -59,7 +59,7 @@
     <!-- Meta and Search Card -->
     <section class="meta-panel">
       <!-- Search Past Reports Field -->
-      <div class="report-search-bar">
+      <div class="report-search-bar" style="display:none">
         <div class="report-search-input-wrap">
           <label for="searchReports">🔍 View Previously Created Reports (Search by Date, ID, Name, Ticket)</label>
           <input id="searchReports" type="text" placeholder="Type Date (YYYY-MM-DD), Report ID, Name, or Ticket..." autocomplete="off">
@@ -144,8 +144,7 @@
         <button class="ghost" id="btnDownloadPdf" type="button" title="Download report as PDF (Image-matched layout)">📄 Download PDF</button>
         <button class="ghost" id="btnDownloadImg" type="button" title="Download report as high-resolution PNG image">🖼️ Download Image</button>
         <button class="ghost" id="btnExport" type="button" title="Download as Excel spreadsheet">📥 Export Excel</button>
-        <button class="btn-danger btn-sm" id="btnDeleteReport" type="button" style="display: none;" title="Delete this saved report">🗑️ Delete</button>
-        <button class="btn" id="save" title="Save changes (Ctrl+S)">💾 Save Report</button>
+        <button class="btn" id="save" title="Save changes (Ctrl+S)" style="display: none;">💾 Save Report</button>
       </div>
     </div>
 
@@ -153,14 +152,12 @@
     <div class="tbl">
       <table>
         <colgroup>
-          <col style="width: 20%;">
-          <col style="width: 13%;">
-          <col style="width: 13%;">
-          <col style="width: 14%;">
-          <col style="width: 14%;">
+          <col style="width: 22%;">
           <col style="width: 15%;">
-          <col style="width: 6%;" class="col-actions">
-          <col style="width: 5%;" class="col-actions">
+          <col style="width: 15%;">
+          <col style="width: 16%;">
+          <col style="width: 16%;">
+          <col style="width: 16%;">
         </colgroup>
         <thead>
           <tr>
@@ -170,8 +167,6 @@
             <th>T.Rate (₹)</th>
             <th>Win (₹)</th>
             <th>Balance (₹)</th>
-            <th class="col-actions" style="text-align: center;">Row</th>
-            <th class="col-actions"></th>
           </tr>
         </thead>
         <tbody id="tb"></tbody>
@@ -183,8 +178,6 @@
             <td id="tt" class="num">0.00</td>
             <td id="tw" class="num">0.00</td>
             <td id="tbal" class="num">0.00</td>
-            <td class="col-actions"></td>
-            <td class="col-actions"></td>
           </tr>
         </tfoot>
       </table>
@@ -366,7 +359,7 @@
       if (rows.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="8">
+            <td colspan="6">
               <div class="empty-table-placeholder">
                 <div class="icon">📋</div>
                 <div class="title">No tickets in this report</div>
@@ -401,11 +394,6 @@
           <td><input class="tr" disabled tabindex="-1"></td>
           <td><input data-k="win" type="number" step="any"></td>
           <td><input class="bal" disabled tabindex="-1"></td>
-          <td class="row-actions col-actions">
-            <button type="button" class="btn-row-action" data-act="above" title="Add row above">+↑</button>
-            <button type="button" class="btn-row-action" data-act="below" title="Add row below">+↓</button>
-          </td>
-          <td class="col-actions" style="text-align: center;"><button class="del" type="button" title="Delete row">✕</button></td>
         `;
 
         tr.querySelectorAll('input[data-k]').forEach(inp => {
@@ -838,8 +826,9 @@
       loadedOriginalId = null;
       loadedOriginalDate = null;
       isViewingSavedReport = false;
-      $('btnDeleteReport').style.display = 'none';
-      $('reportModeTag').textContent = '• New Report (Unsaved)';
+      if ($('btnDeleteReport')) $('btnDeleteReport').style.display = 'none';
+      //$('reportModeTag').textContent = '• New Report (Unsaved)';
+      $('reportModeTag').textContent = '';
       $('reportModeTag').style.color = 'var(--ok)';
       
       rows = createDefaultRows('DEAR : DAILY REPORT'); // Pre-populated static ticket rows
@@ -887,7 +876,7 @@
         loadedOriginalId = data.id || targetId;
         loadedOriginalDate = data.date || targetDate;
         isViewingSavedReport = true;
-        $('btnDeleteReport').style.display = 'inline-flex';
+        if ($('btnDeleteReport')) $('btnDeleteReport').style.display = 'none';
         $('reportModeTag').textContent = `• Viewing Saved [${loadedOriginalId} · ${loadedOriginalDate}]`;
         $('reportModeTag').style.color = 'var(--pri-hover)';
         setStatus(`Loaded saved report [${loadedOriginalId} · ${loadedOriginalDate}] · Saved at ${new Date(data.savedAt).toLocaleTimeString()}`, 'ok');
@@ -899,7 +888,7 @@
         loadedOriginalId = null;
         loadedOriginalDate = null;
         isViewingSavedReport = false;
-        $('btnDeleteReport').style.display = 'none';
+        if ($('btnDeleteReport')) $('btnDeleteReport').style.display = 'none';
         $('reportModeTag').textContent = `• New Report [${targetId || 'Unassigned'}]`;
         $('reportModeTag').style.color = 'var(--ok)';
         setStatus('New report (not saved yet)', 'dirty');
@@ -1171,7 +1160,6 @@
               <div style="font-weight:800;font-size:14px;color:${rep.totalBalance < 0 ? 'var(--bad)' : 'var(--ok)'}">₹${f(rep.totalBalance)}</div>
               <span style="font-size:11px;color:var(--tx-muted);">${new Date(rep.savedAt).toLocaleDateString()}</span>
             </div>
-            <button class="btn-danger btn-sm" type="button" title="Delete report" onclick="event.stopPropagation(); deleteReportItem('${escapeXml(rep.id)}', '${escapeXml(rep.date)}')">Delete</button>
           </div>
         `;
         card.onclick = () => {
@@ -1280,7 +1268,7 @@
 
       await deleteReportItem(repId, repDate);
     }
-    $('btnDeleteReport').onclick = deleteCurrentReport;
+    if ($('btnDeleteReport')) $('btnDeleteReport').onclick = deleteCurrentReport;
 
     $('btnBrowseReports').addEventListener('click', async () => {
       await fetchSavedReports();
@@ -2191,11 +2179,10 @@
       location.href = '/';
     };
 
-    // Keyboard shortcut Ctrl+S to save, Ctrl+P to print, Esc to close modals
+    // Keyboard shortcut Ctrl+P to print, Esc to close modals
     document.addEventListener('keydown', e => {
       if ((e.ctrlKey || e.metaKey) && e.key === 's') {
         e.preventDefault();
-        $('save').click();
       }
       if ((e.ctrlKey || e.metaKey) && e.key === 'p') {
         e.preventDefault();

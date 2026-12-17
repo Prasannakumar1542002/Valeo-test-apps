@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Daily Report · User Directory & Registration</title>
+  <title>Daily Report · User Directory</title>
   <link rel="stylesheet" href="/style.css">
   <script src="/sweetalert2.all.min.js"></script>
 </head>
@@ -12,7 +12,7 @@
   <header class="top">
     <div class="top-brand">
       <div class="logo-badge">DR</div>
-      <h2>Daily Report · Administration</h2>
+      <h2>Daily Report · User Directory</h2>
     </div>
     <div class="r">
       <span id="who" class="badge"></span>
@@ -23,33 +23,6 @@
 
   <main class="wrap">
     <div class="admin-grid">
-      <!-- Registration Card -->
-      <section class="admin-card">
-        <h3>Register New User</h3>
-        <p class="sub">Provision access credentials and permission levels</p>
-
-        <form id="regForm" onsubmit="return false;">
-          <label for="regUser">Username</label>
-          <input id="regUser" placeholder="e.g. operator_counter1" autocomplete="off" required>
-
-          <label for="regPass" style="margin-top: 14px;">Password</label>
-          <input id="regPass" type="password" placeholder="At least 4 characters" autocomplete="new-password" required>
-
-          <label for="regRole" style="margin-top: 14px;">Account Role</label>
-          <select id="regRole">
-            <option value="user">Standard User (Report Access)</option>
-            <option value="admin">Administrator (Full Access & User Management)</option>
-          </select>
-
-          <div id="regErr" class="err"></div>
-          <div id="regSucc" class="succ"></div>
-
-          <button id="regBtn" class="btn" type="submit" style="width: 100%; margin-top: 20px; padding: 11px;">
-            + Create Account
-          </button>
-        </form>
-      </section>
-
       <!-- User Accounts List Card -->
       <section class="admin-card">
         <h3>System User Directory</h3>
@@ -62,12 +35,11 @@
                 <th>User Account</th>
                 <th>Role</th>
                 <th>Registered</th>
-                <th style="text-align: right;">Action</th>
               </tr>
             </thead>
             <tbody id="usersList">
               <tr>
-                <td colspan="4" style="text-align: center; color: var(--tx-muted); padding: 24px;">Loading user directory...</td>
+                <td colspan="3" style="text-align: center; color: var(--tx-muted); padding: 24px;">Loading user directory...</td>
               </tr>
             </tbody>
           </table>
@@ -91,7 +63,7 @@
 
         tbody.innerHTML = '';
         if (!users || users.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--tx-muted);padding:20px;">No registered accounts found.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--tx-muted);padding:20px;">No registered accounts found.</td></tr>';
           return;
         }
 
@@ -112,146 +84,13 @@
             </td>
             <td><span class="role-tag ${roleClass}">${u.role}</span></td>
             <td style="color: var(--tx-secondary); font-size: 12px;">${createdStr}</td>
-            <td style="text-align: right;">
-              ${isSelf ? '<span style="font-size:12px;color:var(--tx-muted);">Active</span>' : `
-                <button class="btn-danger btn-sm" onclick="deleteUser('${u.username}')">Delete</button>
-              `}
-            </td>
           `;
           tbody.appendChild(tr);
         });
       } catch (err) {
-        tbody.innerHTML = '<tr><td colspan="4" style="color:var(--bad);text-align:center;padding:16px;">Failed to load user directory.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="3" style="color:var(--bad);text-align:center;padding:16px;">Failed to load user directory.</td></tr>';
       }
     }
-
-    // Register user
-    async function registerUser() {
-      const errBox = $('regErr');
-      const succBox = $('regSucc');
-      errBox.classList.remove('show');
-      succBox.classList.remove('show');
-
-      const username = $('regUser').value.trim();
-      const password = $('regPass').value;
-      const role = $('regRole').value;
-
-      if (!username || !password) {
-        errBox.textContent = 'Please fill out both username and password.';
-        errBox.classList.add('show');
-        return;
-      }
-
-      $('regBtn').disabled = true;
-      $('regBtn').textContent = 'Creating account...';
-
-      try {
-        const res = await fetch('/api/register', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username, password, role })
-        });
-        const data = await res.json();
-        if (res.ok) {
-          succBox.textContent = data.message || `Account '${username}' created successfully!`;
-          succBox.classList.add('show');
-          $('regUser').value = '';
-          $('regPass').value = '';
-          loadUsers();
-          if (window.Swal) {
-            Swal.fire({
-              icon: 'success',
-              title: 'Account Created',
-              text: data.message || `User '${username}' registered successfully!`,
-              confirmButtonColor: '#ea580c',
-              background: '#161e33',
-              color: '#f8fafc',
-              timer: 2500
-            });
-          }
-        } else {
-          errBox.textContent = data.error || 'Failed to create user.';
-          errBox.classList.add('show');
-          if (window.Swal) {
-            Swal.fire({
-              icon: 'error',
-              title: 'Registration Error',
-              text: data.error || 'Failed to create user account.',
-              confirmButtonColor: '#ea580c',
-              background: '#161e33',
-              color: '#f8fafc'
-            });
-          }
-        }
-      } catch (err) {
-        errBox.textContent = 'Network error. Please try again.';
-        errBox.classList.add('show');
-      } finally {
-        $('regBtn').disabled = false;
-        $('regBtn').textContent = '+ Create Account';
-      }
-    }
-
-    // Delete user
-    async function deleteUser(username) {
-      if (window.Swal) {
-        const result = await Swal.fire({
-          title: `Delete '${username}'?`,
-          text: `Are you sure you want to permanently delete user account '${username}'?`,
-          icon: 'warning',
-          showCancelButton: true,
-          confirmButtonColor: '#ff5c6c',
-          cancelButtonColor: '#263252',
-          confirmButtonText: 'Yes, Delete',
-          cancelButtonText: 'Cancel',
-          background: '#161e33',
-          color: '#f8fafc'
-        });
-        if (!result.isConfirmed) return;
-      } else {
-        if (!confirm(`Are you sure you want to permanently delete user account '${username}'?`)) return;
-      }
-
-      try {
-        const res = await fetch('/api/users', {
-          method: 'DELETE',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username })
-        });
-        const data = await res.json();
-        if (res.ok) {
-          loadUsers();
-          if (window.Swal) {
-            Swal.fire({
-              icon: 'success',
-              title: 'User Deleted',
-              text: `User '${username}' has been removed.`,
-              confirmButtonColor: '#ea580c',
-              background: '#161e33',
-              color: '#f8fafc',
-              timer: 2000
-            });
-          }
-        } else {
-          if (window.Swal) {
-            Swal.fire({
-              icon: 'error',
-              title: 'Deletion Failed',
-              text: data.error || 'Failed to delete user',
-              confirmButtonColor: '#ea580c',
-              background: '#161e33',
-              color: '#f8fafc'
-            });
-          } else {
-            alert(data.error || 'Failed to delete user');
-          }
-        }
-      } catch (err) {
-        alert('Network error while deleting user');
-      }
-    }
-
-    $('regForm').addEventListener('submit', registerUser);
 
     // Logout
     $('out').onclick = async () => {

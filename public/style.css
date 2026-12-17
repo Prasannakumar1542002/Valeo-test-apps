@@ -181,6 +181,79 @@ input::placeholder {
   color: var(--tx-muted);
 }
 
+/* Hide default Edge / IE password reveal button to prevent duplicate icons */
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
+}
+
+/* Password Field with Eye Toggle */
+.password-field-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.password-field-wrap input {
+  padding-right: 40px;
+}
+
+.password-toggle-btn {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  width: 30px;
+  height: 30px;
+  min-width: 0;
+  color: var(--tx-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  transition: color 0.15s ease, background-color 0.15s ease;
+  line-height: 1;
+  z-index: 2;
+}
+
+.password-toggle-btn:hover {
+  transform: translateY(-50%);
+  filter: none;
+  box-shadow: none;
+  color: var(--tx);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.password-toggle-btn:active {
+  transform: translateY(-50%);
+  filter: none;
+  box-shadow: none;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.password-toggle-btn:focus-visible {
+  outline: 2px solid var(--pri-hover);
+  outline-offset: 1px;
+  color: var(--tx);
+}
+
+.password-toggle-btn svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 2;
+  fill: none;
+  display: block;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
 label {
   display: block;
   font-size: 11px;
@@ -979,7 +1052,7 @@ tfoot td.l {
 /* Admin Portal Layout */
 .admin-grid {
   display: grid;
-  grid-template-columns: 360px 1fr;
+  grid-template-columns: 1fr;
   gap: 22px;
   align-items: start;
 }
